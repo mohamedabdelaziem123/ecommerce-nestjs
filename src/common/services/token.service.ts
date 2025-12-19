@@ -90,8 +90,8 @@ export class tokenService {
     authorization: string;
     tokenType: tokenEnum;
   }): Promise<{
-    user?: HUserDocument;
-    decoded?: JwtPayload;
+    user: HUserDocument;
+    decoded: JwtPayload;
   }> => {
     try {
       const [Bearer, token] = authorization?.split(' ') || [];

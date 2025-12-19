@@ -5,8 +5,8 @@ import { AuthenticationGuard, AuthorizationGuard } from '../guards';
 import { RoleEnum, tokenEnum } from '../enums';
 
 export const Auth = (
-  tokenType: tokenEnum = tokenEnum.access,
   accessRoles: RoleEnum[] = [RoleEnum.admin, RoleEnum.user],
+  tokenType: tokenEnum = tokenEnum.access,
 ) => {
   return applyDecorators(
     Token(tokenType),

@@ -16,6 +16,8 @@ import {
   VerfiyforgotpasswordDto,
 } from './dto/auth.dto';
 import { LoginBodyDto } from './dto/auth.dto';
+import { IResponse, successResponse } from 'src/common';
+import { LoginResponse } from './entities/auth.entity';
 
 @UsePipes(
   new ValidationPipe({
@@ -28,44 +30,65 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('/signup')
-  signup(@Body() body: SignupBodyDto) {
-    return this.authService.signup(body);
+  async signup(@Body() body: SignupBodyDto): Promise<IResponse> {
+    const Response = await this.authService.signup(body);
+    return successResponse(Response);
   }
 
   @Post('/login')
-  login(@Body() body: LoginBodyDto) {
-    return this.authService.login(body);
+  async login(@Body() body: LoginBodyDto): Promise<IResponse<LoginResponse>> {
+    const Response = await this.authService.login(body);
+    return successResponse(Response);
   }
 
   @Post('/resend-confirm-email')
-  resendConfirmEmail(@Body() body: sendConfirmEmailOtpBodyDto) {
-    return this.authService.resendConfirmEmail(body);
+  async resendConfirmEmail(
+    @Body() body: sendConfirmEmailOtpBodyDto,
+  ): Promise<IResponse> {
+    const Response = await this.authService.resendConfirmEmail(body);
+    return successResponse(Response);
   }
 
   @Post('/confirm-email')
-  ConfirmEmail(@Body() body: ConfirmEmailOtpBodyDto) {
-    return this.authService.ConfirmEmail(body);
+  async ConfirmEmail(@Body() body: ConfirmEmailOtpBodyDto): Promise<IResponse> {
+    const Response = await this.authService.ConfirmEmail(body);
+    return successResponse(Response);
   }
 
   @Post('/signupWithGmail')
-  signupWithGmail(@Body() body: signupWithGmailDto) {
-    return this.authService.signupWithGmail(body);
+  async signupWithGmail(
+    @Body() body: signupWithGmailDto,
+  ): Promise<IResponse<LoginResponse>> {
+    const Response = await this.authService.signupWithGmail(body);
+    return successResponse(Response);
   }
   @Post('/loginWithGmail')
-  loginWithGmail(@Body() body: signupWithGmailDto) {
-    return this.authService.loginWithGmail(body);
+  async loginWithGmail(
+    @Body() body: signupWithGmailDto,
+  ): Promise<IResponse<LoginResponse>> {
+    const Response = await this.authService.loginWithGmail(body);
+    return successResponse(Response);
   }
 
   @Post('/send-forgot-password')
-  sendforgotpassword(@Body() body: SendforgotpasswordDto) {
-    return this.authService.sendforgotpassword(body);
+  async sendforgotpassword(
+    @Body() body: SendforgotpasswordDto,
+  ): Promise<IResponse> {
+    const Response = await this.authService.sendforgotpassword(body);
+    return successResponse(Response);
   }
   @Post('/verfiy-forgot-password')
-  verifyforgotpassword(@Body() body: VerfiyforgotpasswordDto) {
-    return this.authService.verfiyforgotpassword(body);
+  async verifyforgotpassword(
+    @Body() body: VerfiyforgotpasswordDto,
+  ): Promise<IResponse> {
+    const Response = await this.authService.verfiyforgotpassword(body);
+    return successResponse(Response);
   }
   @Post('/reset-forgot-password')
-  resetforgotpassword(@Body() body: resetforgotpasswordDto) {
-    return this.authService.resetforgotpassword(body);
+  async resetforgotpassword(
+    @Body() body: resetforgotpasswordDto,
+  ): Promise<IResponse> {
+    const Response = await this.authService.resendConfirmEmail(body);
+    return successResponse(Response);
   }
 }

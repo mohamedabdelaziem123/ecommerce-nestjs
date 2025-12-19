@@ -1,0 +1,107 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type OneUserResponse {
+  _id: ID
+  address: String
+  changeCredientialTime: DateTime
+  confirmedAt: DateTime
+  coverImage: String
+  email: String
+  firstName: String!
+  gender: GenderEnum!
+  lastName: String!
+  password: String
+  phone: String
+  profileImage: String
+  provider: ProviderEnum!
+  role: RoleEnum!
+  username: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+enum GenderEnum {
+  male
+  female
+}
+
+enum ProviderEnum {
+  google
+  system
+}
+
+enum RoleEnum {
+  user
+  admin
+  superAdmin
+}
+
+type OrderProductResponse {
+  _id: ID!
+  createdAt: DateTime
+  finalPrice: Float!
+  product: ID!
+  quantity: Float!
+  unitPrice: Float!
+  updatedAt: DateTime
+}
+
+type oneOrderResponse {
+  _id: ID!
+  Discount: Float!
+  address: String!
+  cancelReason: String
+  coupon: ID
+  createdAt: DateTime
+  createdBy: OneUserResponse!
+  freezedAt: DateTime
+  updatedAt: DateTime
+  updatedBy: ID
+  note: String
+  intentId: String
+  paidAt: DateTime!
+  paymentMethod: paymentMethodEnum!
+  phone: String!
+  products: [OrderProductResponse!]!
+  restoredAt: DateTime
+  status: orderStatusEnum!
+  subtolal: Float!
+  total: Float!
+}
+
+enum paymentMethodEnum {
+  card
+  cash
+}
+
+enum orderStatusEnum {
+  pending
+  placed
+  onWay
+  delivered
+  canceled
+}
+
+type allOrdersResponse {
+  DocCount: Float
+  pages: Float
+  currentPage: Float
+  limit: Float
+  Result: [oneOrderResponse!]!
+}
+
+type Query {
+  """all orders using gql"""
+  orders(data: GetAllGqlDto): allOrdersResponse!
+}
+
+input GetAllGqlDto {
+  page: Float
+  size: Float
+  search: String
+}

@@ -6,6 +6,7 @@ export enum GenderEnum {
 export enum RoleEnum {
   user = "user",
   admin = "admin",
+  superAdmin = "superAdmin",
 }
 
 export enum providerEnum {

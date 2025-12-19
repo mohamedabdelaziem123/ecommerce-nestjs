@@ -1,13 +1,11 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { GqlExecutionContext } from '@nestjs/graphql';
 import { RoleEnum } from 'src/common/enums';
 
 @Injectable()
 export class AuthorizationGuard implements CanActivate {
-  constructor(
-    // private readonly TokenService: tokenService,
-    private readonly reflector: Reflector,
-  ) {}
+  constructor(private readonly reflector: Reflector) {}
   async canActivate(context: ExecutionContext): Promise<boolean> {
     let req: any;
     let userRole: RoleEnum;
@@ -18,9 +16,28 @@ export class AuthorizationGuard implements CanActivate {
         context.getClass(),
       ]) ?? RoleEnum.user;
 
-    switch (context.getType()) {
+    switch (context.getType<string>()) {
       case 'http':
         req = context.switchToHttp().getRequest();
+        userRole = req.credentials.user.role;
+
+        if (accessRoles.includes(userRole)) return true;
+
+        break;
+
+      case 'ws':
+        const wsContext = context.switchToWs();
+
+        req = wsContext.getClient();
+
+        userRole = req.credentials.user.role;
+
+        if (accessRoles.includes(userRole)) return true;
+
+        break;
+
+      case 'graphql':
+        req = GqlExecutionContext.create(context).getContext().req;
         userRole = req.credentials.user.role;
 
         if (accessRoles.includes(userRole)) return true;

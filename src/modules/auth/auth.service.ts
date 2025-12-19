@@ -13,8 +13,13 @@ import {
   SignupBodyDto,
   signupWithGmailDto,
   VerfiyforgotpasswordDto,
-} from './dto/auth.dto'; 
-import { compareHash, EmailTemplate, generateHash } from 'src/common';
+} from './dto/auth.dto';
+import {
+  compareHash,
+  EmailTemplate,
+  generateHash,
+  IResponse,
+} from 'src/common';
 import { User, type HUserDocument } from 'src/DB/model';
 
 import { otpEnum, providerEnum } from 'src/common/enums';
@@ -30,7 +35,6 @@ import { tokenService } from 'src/common/services/token.service';
 import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 import { NextFunction, Request, Response } from 'express';
 import { MailOptions } from 'nodemailer/lib/json-transport';
-
 
 @Injectable()
 export class AuthService {
@@ -54,7 +58,9 @@ export class AuthService {
 
     return payload;
   }
-  signupWithGmail = async (body: signupWithGmailDto): Promise<any> => {
+  signupWithGmail = async (
+    body: signupWithGmailDto,
+  ): Promise<IResponse<LoginResponse>> => {
     const { idToken }: signupWithGmailDto = body;
 
     const { family_name, email, given_name, picture }: TokenPayload =
@@ -66,7 +72,7 @@ export class AuthService {
 
     if (user) {
       if (user.provider == providerEnum.google) {
-         return await this.loginWithGmail(body);
+        return await this.loginWithGmail(body);
       }
 
       throw new ConflictException('sorry email already exist');
@@ -82,18 +88,19 @@ export class AuthService {
           profileImage: picture as string,
         },
       ],
-     
     });
 
     const credentials = await this.tokenService.generateLoginCredentials(
       newUser as any,
     );
-   // console.log('============');
+    // console.log('============');
 
-    return { message: 'done sign up successfully', credentials };  
+    return { message: 'done sign up successfully', data: { credentials } };
   };
 
-  loginWithGmail = async (body: signupWithGmailDto): Promise<any> => {
+  loginWithGmail = async (
+    body: signupWithGmailDto,
+  ): Promise<IResponse<LoginResponse>> => {
     const { idToken }: signupWithGmailDto = body;
 
     const { email }: TokenPayload = await this.verfiySignupWithGmail(idToken);
@@ -106,13 +113,17 @@ export class AuthService {
       throw new NotFoundException('sorry email not exist');
     }
 
-    const credentials = await this.tokenService.generateLoginCredentials(user as any);
+    const credentials = await this.tokenService.generateLoginCredentials(
+      user as any,
+    );
     // console.log('============');
 
-    return { message: 'done sign up successfully', credentials };
+    return { message: 'done sign up successfully', data: { credentials } };
   };
 
-  sendforgotpassword = async (body: SendforgotpasswordDto): Promise<any> => {
+  sendforgotpassword = async (
+    body: SendforgotpasswordDto,
+  ): Promise<IResponse> => {
     const { email }: SendforgotpasswordDto = body;
 
     const user: HUserDocument | null = await this.UserRepository.findOne({
@@ -126,10 +137,9 @@ export class AuthService {
     if (!user) {
       throw new NotFoundException('sorry in-valid email');
     }
-    
-    
+
     const otp: string = await this.generateOtp(
-       user._id,
+      user._id,
       otpEnum.forgotpassword,
     );
 
@@ -148,7 +158,7 @@ export class AuthService {
 
   verfiyforgotpassword = async (
     body: VerfiyforgotpasswordDto,
-  ): Promise<any> => {
+  ): Promise<IResponse> => {
     const { email, otp }: VerfiyforgotpasswordDto = body;
 
     const user: HUserDocument | null = await this.UserRepository.findOne({
@@ -178,7 +188,9 @@ export class AuthService {
     return { message: 'done otp verfied successfully' };
   };
 
-  resetforgotpassword = async (body: resetforgotpasswordDto): Promise<any> => {
+  resetforgotpassword = async (
+    body: resetforgotpasswordDto,
+  ): Promise<IResponse> => {
     const { email, password }: resetforgotpasswordDto = body;
 
     const user: HUserDocument | null = await this.UserRepository.findOne({
@@ -187,11 +199,10 @@ export class AuthService {
         provider: providerEnum.system,
         confirmedAt: { $exists: true },
       },
-
     });
     if (!user) {
       throw new NotFoundException('sorry in-valid email or provider');
-    }  
+    }
 
     user.password = password;
     user.changeCredientialTime = new Date();
@@ -206,7 +217,7 @@ export class AuthService {
   ////////////////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////////////////
-  async login(body: LoginBodyDto): Promise<LoginResponse> {
+  async login(body: LoginBodyDto): Promise<IResponse<LoginResponse>> {
     const { email, password } = body;
     const user: HUserDocument | null = await this.UserRepository.findOne({
       filter: { email, confirmedAt: { $exists: true } },
@@ -230,7 +241,7 @@ export class AuthService {
 
     return {
       message: 'done login ',
-      credentials,
+      data: { credentials },
     };
   }
 
@@ -252,7 +263,7 @@ export class AuthService {
     return code;
   }
 
-  async signup(body: SignupBodyDto): Promise<any> {
+  async signup(body: SignupBodyDto): Promise<IResponse> {
     const { username, email, password, address, phone }: SignupBodyDto = body;
 
     const userExists: HUserDocument | null = await this.UserRepository.findOne({
@@ -280,8 +291,6 @@ export class AuthService {
       filter: { email },
     });
 
-    
-
     const otp: string = await this.generateOtp(
       (User as HUserDocument)._id,
       otpEnum.confirmEmail,
@@ -300,7 +309,7 @@ export class AuthService {
     return { message: 'done sign up successfully' };
   }
 
-  async resendConfirmEmail(body: sendConfirmEmailOtpBodyDto): Promise<any> {
+  async resendConfirmEmail(body: sendConfirmEmailOtpBodyDto): Promise<IResponse> {
     const { email } = body;
     const user: HUserDocument | null = await this.UserRepository.findOne({
       filter: { email, confirmedAt: { $exists: false } },
@@ -336,7 +345,7 @@ export class AuthService {
     return { message: 'otp sent to your email' };
   }
 
-  async ConfirmEmail(body: ConfirmEmailOtpBodyDto): Promise<any> {
+  async ConfirmEmail(body: ConfirmEmailOtpBodyDto): Promise<IResponse> {
     const { email, code } = body;
     const user: HUserDocument | null = await this.UserRepository.findOne({
       filter: { email, confirmedAt: { $exists: false } },
